@@ -186,7 +186,7 @@ function formatSeconds(sec) {
 
 function renderInlineLinksAndImages(text, siteImages) {
   const pattern =
-    /!\[\[([^\]]+?)\]\]|\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    /!\[\[([^\]]+?)\]\]|\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/img\/user\/[^\s)]+)\)/g;
   let result = "";
   let lastIdx = 0;
   for (const match of text.matchAll(pattern)) {
@@ -205,9 +205,15 @@ function renderInlineLinksAndImages(text, siteImages) {
       const normalized = match[2].replace(/\\\|/g, "|");
       const targetPart = normalized.split("|")[0].trim();
       if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(targetPart)) {
-        // Video reference - omit or render quiet label if not uploaded
         const label = normalized.split("|")[1] || targetPart;
         result += `<span class="cook-ref-missing">${escapeHtml(label)}</span>`;
+      } else if (IMAGE_EXT_REGEX.test(targetPart)) {
+        const resolvedUrl = resolveSiteImageUrl(targetPart, siteImages);
+        if (resolvedUrl) {
+          result += `<figure class="cook-step-image"><img src="${escapeHtml(
+            resolvedUrl
+          )}" alt="${escapeHtml(targetPart)}" loading="lazy"/></figure>`;
+        }
       } else {
         result += normalized.includes("|")
           ? `[[${normalized}]]`
@@ -223,11 +229,22 @@ function renderInlineLinksAndImages(text, siteImages) {
         )}" alt="${escapeHtml(alt)}" loading="lazy"/></figure>`;
       }
     } else if (match[5] !== undefined) {
-      result += `<a href="${escapeHtml(
-        match[6]
-      )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-        match[5]
-      )}</a>`;
+      const linkLabel = match[5];
+      const linkHref = match[6];
+      if (linkHref.startsWith("/img/user/") && IMAGE_EXT_REGEX.test(linkHref)) {
+        const resolvedUrl = resolveSiteImageUrl(linkHref, siteImages);
+        if (resolvedUrl) {
+          result += `<figure class="cook-step-image"><img src="${escapeHtml(
+            resolvedUrl
+          )}" alt="${escapeHtml(linkLabel)}" loading="lazy"/></figure>`;
+        }
+      } else {
+        result += `<a href="${escapeHtml(
+          linkHref
+        )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+          linkLabel
+        )}</a>`;
+      }
     }
     lastIdx = match.index + match[0].length;
   }
@@ -309,6 +326,16 @@ function renderCooklangRecipe(src, env) {
     candidateNames,
     siteImages
   );
+
+  if (props.stepImages && typeof props.stepImages === "object") {
+    for (const [k, v] of Object.entries(props.stepImages)) {
+      const stepNum = parseInt(k, 10);
+      const resolved = resolveSiteImageUrl(v, siteImages);
+      if (stepNum > 0 && resolved && !stepImages.has(stepNum)) {
+        stepImages.set(stepNum, resolved);
+      }
+    }
+  }
 
   // Resolve cover image from frontmatter (cover or image), falling back to Cooklang convention image
   const rawCover = props.cover || props.image || env?.cover || env?.image;
@@ -410,12 +437,15 @@ function renderCooklangRecipe(src, env) {
         text: block.text,
       });
     } else if (block.type === "paragraph") {
-      // Check if paragraph is a standalone image embed (![[...]] or ![...](...)) or video wikilink
+      // Check if paragraph is a standalone image embed (![[...]] or ![...](...) or [label](/img/user/...))
       const standaloneImgMatch = block.text.match(
-        /^(?:!\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\))\s*$/
+        /^(?:!\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]*)\]\((\/img\/user\/[^)]+)\))\s*$/
       );
       if (standaloneImgMatch) {
-        const rawTarget = standaloneImgMatch[1] || standaloneImgMatch[3];
+        const rawTarget =
+          standaloneImgMatch[1] ||
+          standaloneImgMatch[3] ||
+          standaloneImgMatch[5];
         const resolvedImg = resolveSiteImageUrl(rawTarget, siteImages);
         if (resolvedImg) {
           const curEntries = sections[sections.length - 1].entries;
