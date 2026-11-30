@@ -3,7 +3,18 @@ body {
       ADD YOUR CUSTOM STYLING HERE. (INSIDE THE body {...} section.)
       IT WILL TAKE PRECEDENCE OVER THE STYLING IN THE STYLE.CSS FILE.
    ***/
+    @media (min-width: 1400px) {
+        padding-left: 270px;
+    }
+
     .content {
-        max-width: 960px;
+        width: 92%;
+        max-width: 1650px;
+        margin-left: auto;
+        margin-right: auto;
+
+        @media (min-width: 1400px) {
+            width: 90%;
+        }
     }
 }
