@@ -1,9 +1,130 @@
+const fs = require("fs");
+const path = require("path");
+
+const IMAGE_EXT_REGEX = /\.(jpe?g|png|gif|webp|svg|avif)$/i;
+
 const escapeHtml = (str) =>
   String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+
+function collectSiteImages() {
+  const results = [];
+  const userImgRoot = path.resolve("./src/site/img/user");
+  const walk = (dir, relPrefix) => {
+    if (!fs.existsSync(dir)) return;
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        walk(fullPath, relPath);
+      } else if (entry.isFile() && IMAGE_EXT_REGEX.test(entry.name)) {
+        const ext = path.extname(entry.name);
+        const baseNoExt = entry.name.slice(0, entry.name.length - ext.length);
+        results.push({
+          fullPath,
+          relPath,
+          url: `/img/user/${relPath
+            .split("/")
+            .map((seg) => encodeURIComponent(seg))
+            .join("/")}`,
+          fileNameLower: entry.name.toLowerCase(),
+          relPathLower: relPath.toLowerCase(),
+          baseNoExtLower: baseNoExt.toLowerCase(),
+        });
+      }
+    }
+  };
+  walk(userImgRoot, "");
+  return results;
+}
+
+function resolveSiteImageUrl(rawRef, siteImages) {
+  if (!rawRef || typeof rawRef !== "string") return null;
+  let cleaned = rawRef
+    .trim()
+    .replace(/^!?\[\[|\]\]$/g, "")
+    .split("|")[0]
+    .split("#")[0]
+    .trim();
+  if (!cleaned || cleaned.toLowerCase() === "template.png") return null;
+  if (/^https?:\/\//i.test(cleaned)) return cleaned;
+
+  try {
+    cleaned = decodeURIComponent(cleaned);
+  } catch {
+    // keep as-is if malformed URI
+  }
+
+  const normalized = cleaned
+    .replace(/\\/g, "/")
+    .replace(/^\/+/, "")
+    .replace(/^src\/site\//i, "")
+    .replace(/^img\/user\//i, "");
+  const normalizedLower = normalized.toLowerCase();
+  const baseLower = path.posix.basename(normalized).toLowerCase();
+
+  // 1. Exact relative path match under src/site/img/user/
+  const exactMatch = siteImages.find((img) => img.relPathLower === normalizedLower);
+  if (exactMatch) return exactMatch.url;
+
+  // 2. Match under Resources/<normalized>
+  const resMatch = siteImages.find(
+    (img) => img.relPathLower === `resources/${normalizedLower}`
+  );
+  if (resMatch) return resMatch.url;
+
+  // 3. Match by filename anywhere in src/site/img/user/
+  const fileMatch = siteImages.find((img) => img.fileNameLower === baseLower);
+  if (fileMatch) return fileMatch.url;
+
+  // 4. Direct check under ./src/site/ in case it lives in /img/ outside /img/user/
+  const directSiteCheck = path.resolve("./src/site", normalized);
+  if (fs.existsSync(directSiteCheck) && fs.statSync(directSiteCheck).isFile()) {
+    return (
+      "/" +
+      normalized
+        .split("/")
+        .map((seg) => encodeURIComponent(seg))
+        .join("/")
+    );
+  }
+
+  return null;
+}
+
+function findCooklangRecipeImages(candidateNames, siteImages) {
+  let mainImageUrl = null;
+  const stepImages = new Map();
+  const lowerCandidates = Array.from(candidateNames)
+    .map((n) => (n || "").trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const img of siteImages) {
+    for (const cand of lowerCandidates) {
+      if (img.baseNoExtLower === cand) {
+        if (!mainImageUrl) mainImageUrl = img.url;
+      } else if (img.baseNoExtLower.startsWith(cand + ".")) {
+        const suffix = img.baseNoExtLower.slice(cand.length + 1);
+        if (/^\d+$/.test(suffix)) {
+          const stepNum = parseInt(suffix, 10);
+          if (stepNum > 0 && !stepImages.has(stepNum)) {
+            stepImages.set(stepNum, img.url);
+          }
+        }
+      }
+    }
+  }
+  return { mainImageUrl, stepImages };
+}
 
 function parseAmount(raw) {
   if (!raw) return { qty: null, qtyText: "", unit: "" };
@@ -63,9 +184,7 @@ function formatSeconds(sec) {
   return `${s}s`;
 }
 
-function renderInlineLinksAndImages(text) {
-  // Preserve Digital Garden wikilinks [[path\|title]] (unescaping \| -> | so Eleventy's `link` filter converts them)
-  // Also convert markdown images ![alt](src) and external markdown links [label](https://...)
+function renderInlineLinksAndImages(text, siteImages) {
   const pattern =
     /!\[\[([^\]]+?)\]\]|\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
   let result = "";
@@ -75,26 +194,35 @@ function renderInlineLinksAndImages(text) {
       result += escapeHtml(text.slice(lastIdx, match.index));
     }
     if (match[1] !== undefined) {
-      // Unconverted image/file wikilink ![[...]]
       const inner = match[1].replace(/\\\|/g, "|").split("|")[0].trim();
-      result += `<figure class="cook-step-image"><img src="/img/user/Resources/${encodeURI(
-        inner
-      )}" alt="${escapeHtml(inner)}" loading="lazy"/></figure>`;
+      const resolvedUrl = resolveSiteImageUrl(inner, siteImages);
+      if (resolvedUrl) {
+        result += `<figure class="cook-step-image"><img src="${escapeHtml(
+          resolvedUrl
+        )}" alt="${escapeHtml(inner)}" loading="lazy"/></figure>`;
+      }
     } else if (match[2] !== undefined) {
-      // Digital Garden internal wikilink [[target\|title]] -> keep [[target|title]] for Eleventy `link` filter
       const normalized = match[2].replace(/\\\|/g, "|");
-      result += normalized.includes("|")
-        ? `[[${normalized}]]`
-        : `[[${normalized}|${normalized}]]`;
+      const targetPart = normalized.split("|")[0].trim();
+      if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(targetPart)) {
+        // Video reference - omit or render quiet label if not uploaded
+        const label = normalized.split("|")[1] || targetPart;
+        result += `<span class="cook-ref-missing">${escapeHtml(label)}</span>`;
+      } else {
+        result += normalized.includes("|")
+          ? `[[${normalized}]]`
+          : `[[${normalized}|${normalized}]]`;
+      }
     } else if (match[3] !== undefined) {
-      // Markdown image ![alt](src)
-      const alt = match[3].split("|")[0];
-      const src = match[4];
-      result += `<figure class="cook-step-image"><img src="${escapeHtml(
-        src
-      )}" alt="${escapeHtml(alt)}" loading="lazy"/></figure>`;
+      const alt = match[3].replace(/\\\|/g, "|").split("|")[0];
+      const rawSrc = match[4];
+      const resolvedUrl = resolveSiteImageUrl(rawSrc, siteImages);
+      if (resolvedUrl) {
+        result += `<figure class="cook-step-image"><img src="${escapeHtml(
+          resolvedUrl
+        )}" alt="${escapeHtml(alt)}" loading="lazy"/></figure>`;
+      }
     } else if (match[5] !== undefined) {
-      // External link [label](url)
       result += `<a href="${escapeHtml(
         match[6]
       )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
@@ -111,9 +239,6 @@ function renderInlineLinksAndImages(text) {
 
 function tokenizeStep(text) {
   const tokens = [];
-  // Matches:
-  // 1) ~timerName?{qty%unit} or ~timerName
-  // 2) @/?name{qty%unit}(prep)? or #/?name{qty%unit}(prep)? or &name{...} or single-word @/#/&name
   const tokenRegex =
     /(~)(?:([^@&~#{}\n[\]]*?)\{([^}]*)\}|([\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*))|(@\??|&|#\??)(?:([^@&~#{}\n[\]]+?)\{([^}]*)\}(?:\(([^)]*)\))?|([\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*))/gu;
   let lastIndex = 0;
@@ -159,6 +284,7 @@ function tokenizeStep(text) {
 }
 
 function renderCooklangRecipe(src, env) {
+  const siteImages = collectSiteImages();
   const props = env?.["dg-note-properties"] || {};
   const title = props.title || env?.title || "Recipe";
   const description = props.description || "";
@@ -168,19 +294,25 @@ function renderCooklangRecipe(src, env) {
     (t) => t !== "gardenEntry" && t !== "note"
   );
 
-  // Resolve cover image if set in frontmatter
-  let coverUrl = null;
-  if (props.cover && typeof props.cover === "string") {
-    const cleanCover = props.cover
-      .replace(/^!?\[\[|\]\]$/g, "")
-      .split("|")[0]
-      .trim();
-    if (cleanCover && cleanCover !== "template.png") {
-      coverUrl = cleanCover.startsWith("http")
-        ? cleanCover
-        : `/img/user/${encodeURI(cleanCover.replace(/^\/+/, ""))}`;
-    }
+  // Candidate recipe basenames (from inputPath filename and frontmatter title)
+  const candidateNames = new Set([title]);
+  if (env?.page?.inputPath) {
+    candidateNames.add(
+      path.basename(env.page.inputPath, path.extname(env.page.inputPath))
+    );
   }
+  if (env?.page?.fileSlug) {
+    candidateNames.add(env.page.fileSlug);
+  }
+
+  const { mainImageUrl: autoMainImage, stepImages } = findCooklangRecipeImages(
+    candidateNames,
+    siteImages
+  );
+
+  // Resolve cover image from frontmatter (cover or image), falling back to Cooklang convention image
+  const rawCover = props.cover || props.image || env?.cover || env?.image;
+  let coverUrl = resolveSiteImageUrl(rawCover, siteImages) || autoMainImage;
 
   // Strip comments
   const cleaned = src.replace(/\[-.*?-\]/gs, "").replace(/^--.*$/gm, "");
@@ -278,6 +410,35 @@ function renderCooklangRecipe(src, env) {
         text: block.text,
       });
     } else if (block.type === "paragraph") {
+      // Check if paragraph is a standalone image embed (![[...]] or ![...](...)) or video wikilink
+      const standaloneImgMatch = block.text.match(
+        /^(?:!\[\[([^\]]+?)\]\]|!\[([^\]]*)\]\(([^)]+)\))\s*$/
+      );
+      if (standaloneImgMatch) {
+        const rawTarget = standaloneImgMatch[1] || standaloneImgMatch[3];
+        const resolvedImg = resolveSiteImageUrl(rawTarget, siteImages);
+        if (resolvedImg) {
+          const curEntries = sections[sections.length - 1].entries;
+          const lastStep = [...curEntries]
+            .reverse()
+            .find((e) => e.type === "step");
+          if (!coverUrl) {
+            coverUrl = resolvedImg;
+          } else if (lastStep) {
+            lastStep.extraImages = lastStep.extraImages || [];
+            if (!lastStep.extraImages.includes(resolvedImg)) {
+              lastStep.extraImages.push(resolvedImg);
+            }
+          }
+        }
+        continue;
+      }
+
+      // Skip standalone video wikilinks (e.g. [[Sheetpan Doner Kebab.mp4]])
+      if (/^\[\[[^\]]+?\.(mp4|webm|mov|m4v|ogv)(?:\\?\|[^\]]*)?\]\]$/i.test(block.text)) {
+        continue;
+      }
+
       const tokens = tokenizeStep(block.text);
       for (const tok of tokens) {
         if (tok.type === "ingredient") {
@@ -295,7 +456,11 @@ function renderCooklangRecipe(src, env) {
           if (dur) totalTimerSeconds += dur.maxSec;
         }
       }
-      sections[sections.length - 1].entries.push({ type: "step", tokens });
+      sections[sections.length - 1].entries.push({
+        type: "step",
+        tokens,
+        extraImages: [],
+      });
     }
   }
 
@@ -441,7 +606,8 @@ function renderCooklangRecipe(src, env) {
       if (entry.type === "note") {
         sectionsHtml.push(
           `<aside class="cook-note"><span class="cook-note-icon" aria-hidden="true">💡</span> <span class="cook-note-text">${renderInlineLinksAndImages(
-            entry.text
+            entry.text,
+            siteImages
           )}</span></aside>`
         );
         continue;
@@ -450,7 +616,7 @@ function renderCooklangRecipe(src, env) {
       const partsHtml = entry.tokens
         .map((tok) => {
           if (tok.type === "text") {
-            return renderInlineLinksAndImages(tok.value);
+            return renderInlineLinksAndImages(tok.value, siteImages);
           }
           if (tok.type === "ingredient") {
             const disp = formatQtyDisplay(tok.qty, tok.qtyText, tok.unit);
@@ -499,8 +665,24 @@ function renderCooklangRecipe(src, env) {
         })
         .join("");
 
+      const stepImgList = [...(entry.extraImages || [])];
+      const autoStepImg = stepImages.get(stepCounter);
+      if (autoStepImg && !stepImgList.includes(autoStepImg)) {
+        stepImgList.push(autoStepImg);
+      }
+      const stepImgsHtml = stepImgList
+        .map(
+          (imgUrl) =>
+            `<figure class="cook-step-image"><img src="${escapeHtml(
+              imgUrl
+            )}" alt="${escapeHtml(
+              title
+            )} step ${stepCounter}" loading="lazy"/></figure>`
+        )
+        .join("");
+
       sectionsHtml.push(
-        `<article class="cook-step cook-step-trackable" data-step-index="${stepCounter}"><button type="button" class="cook-step-toggle cook-step-n" aria-label="Mark step ${stepCounter} as current">${stepCounter}.</button> <div class="cook-step-bodywrap"><div class="cook-step-text">${partsHtml}</div></div></article>`
+        `<article class="cook-step cook-step-trackable" data-step-index="${stepCounter}"><button type="button" class="cook-step-toggle cook-step-n" aria-label="Mark step ${stepCounter} as current">${stepCounter}.</button> <div class="cook-step-bodywrap"><div class="cook-step-text">${partsHtml}</div>${stepImgsHtml}</div></article>`
       );
     }
   }
@@ -571,7 +753,22 @@ function userMarkdownSetup(md) {
 }
 
 function userEleventySetup(eleventyConfig) {
-  // Additional Eleventy configuration if needed
+  // Prevent @11ty/eleventy-img unawaited Image() promise rejections from crashing the build if an image is missing
+  if (!process._cooklangUnhandledRejectionInstalled) {
+    process._cooklangUnhandledRejectionInstalled = true;
+    process.on("unhandledRejection", (err) => {
+      const msg = String(err?.message || err || "");
+      if (
+        msg.includes("Input file is missing") ||
+        msg.includes("Input file contains unsupported image format") ||
+        msg.includes("VipsJpeg")
+      ) {
+        console.warn("[cooklang] Ignored image optimization warning:", msg);
+        return;
+      }
+      throw err;
+    });
+  }
 }
 
 exports.userMarkdownSetup = userMarkdownSetup;
