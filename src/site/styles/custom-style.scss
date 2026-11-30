@@ -3,6 +3,9 @@ body {
       ADD YOUR CUSTOM STYLING HERE. (INSIDE THE body {...} section.)
       IT WILL TAKE PRECEDENCE OVER THE STYLING IN THE STYLE.CSS FILE.
    ***/
+    .cook-section-title{
+        text-transform: capitalize;
+    }
     @media (min-width: 1400px) {
         padding-left: 270px;
     }
