@@ -508,11 +508,9 @@ function renderCooklangRecipe(src, env) {
       )}</span>`
     );
   }
-  pillsHtml.push(
-    `<div class="cook-pill cook-stepper" role="group" aria-label="Servings scaler"><span class="cook-pill-icon" aria-hidden="true">🍽</span><button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button><span class="cook-stepper-val" aria-live="polite"><b data-cook-servings data-cook-servings-pill>${servings}</b> <span data-cook-servings-unit>serving${
-      servings === 1 ? "" : "s"
-    }</span></span><button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button></div>`
-  );
+  const stepperHtml = `<div class="cook-stepper" role="group" aria-label="Servings scaler"><button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button><span class="cook-stepper-val" aria-live="polite"><b data-cook-servings data-cook-servings-pill>${servings}</b> <span data-cook-servings-unit>serving${
+    servings === 1 ? "" : "s"
+  }</span></span><button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button></div>`;
   if (source) {
     const isUrl = /^https?:\/\//i.test(source.trim());
     if (isUrl) {
@@ -726,7 +724,10 @@ function renderCooklangRecipe(src, env) {
   return `<div class="cook-preview-view cook-rich" data-base-servings="${servings}">
   <header class="cook-hero">
     <div class="cook-hero-body">
-      <h1 class="cook-hero-title">${escapeHtml(title)}</h1>
+      <div class="cook-hero-title-row">
+        <h1 class="cook-hero-title">${escapeHtml(title)}</h1>
+        ${stepperHtml}
+      </div>
       ${
         description
           ? `<p class="cook-hero-desc">${escapeHtml(description)}</p>`
