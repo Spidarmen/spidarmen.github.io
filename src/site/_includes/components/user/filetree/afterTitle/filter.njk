@@ -1,0 +1,155 @@
+<div class="dg-tree-filter">
+  <div class="dg-tree-filter-wrap">
+    <svg class="dg-tree-filter-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input
+      type="search"
+      class="dg-tree-filter-input"
+      placeholder="Filter recipes..."
+      aria-label="Filter recipes"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" class="dg-tree-filter-clear" aria-label="Clear filter" style="display: none;">×</button>
+  </div>
+  <div class="dg-tree-filter-empty" style="display: none;">No matching recipes</div>
+</div>
+<script>
+(function () {
+  let indexPromise = null;
+  const searchMap = new Map();
+
+  function ensureSearchIndex() {
+    if (indexPromise) return indexPromise;
+    indexPromise = fetch("/searchIndex.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((items) => {
+        if (Array.isArray(items)) {
+          for (const item of items) {
+            if (item && item.url) {
+              const tags = Array.isArray(item.tags) ? item.tags.join(" ") : "";
+              const text = [item.title || "", tags, item.content || ""]
+                .join(" ")
+                .toLowerCase();
+              searchMap.set(item.url, text);
+            }
+          }
+        }
+      })
+      .catch(() => {});
+    return indexPromise;
+  }
+
+  function applyFilter(inputEl) {
+    const sidebar = inputEl.closest(".filetree-sidebar");
+    if (!sidebar) return;
+    const clearBtn = sidebar.querySelector(".dg-tree-filter-clear");
+    const emptyEl = sidebar.querySelector(".dg-tree-filter-empty");
+    const rawQuery = (inputEl.value || "").trim().toLowerCase();
+    const terms = rawQuery.split(/\s+/).filter(Boolean);
+
+    if (clearBtn) {
+      clearBtn.style.display = rawQuery ? "inline-flex" : "none";
+    }
+
+    const noteLinks = Array.from(sidebar.querySelectorAll(".notelink"));
+    const innerFolders = Array.from(sidebar.querySelectorAll(".inner-folder")).reverse();
+
+    if (terms.length === 0) {
+      sidebar.classList.remove("is-filtering");
+      noteLinks.forEach((nl) => {
+        nl.classList.remove("filter-hidden");
+        if (nl.parentElement && nl.parentElement.classList.contains("filelist")) {
+          nl.parentElement.classList.remove("filter-hidden");
+        }
+      });
+      innerFolders.forEach((folder) => {
+        folder.classList.remove("filter-hidden");
+        if (folder.parentElement && folder.parentElement.classList.contains("filelist")) {
+          folder.parentElement.classList.remove("filter-hidden");
+        }
+      });
+      if (emptyEl) emptyEl.style.display = "none";
+      return;
+    }
+
+    sidebar.classList.add("is-filtering");
+    let visibleCount = 0;
+
+    noteLinks.forEach((nl) => {
+      const link = nl.querySelector("a.filename");
+      const titleText = (link ? link.textContent : nl.textContent || "").toLowerCase();
+      const href = link ? link.getAttribute("href") : "";
+      const indexedText = (href && searchMap.get(href)) || "";
+      const haystack = titleText + " " + indexedText;
+      const matches = terms.every((t) => haystack.includes(t));
+
+      nl.classList.toggle("filter-hidden", !matches);
+      if (nl.parentElement && nl.parentElement.classList.contains("filelist")) {
+        nl.parentElement.classList.toggle("filter-hidden", !matches);
+      }
+      if (matches) visibleCount++;
+    });
+
+    innerFolders.forEach((folder) => {
+      const hasVisibleNote =
+        folder.querySelector(".notelink:not(.filter-hidden)") !== null;
+      folder.classList.toggle("filter-hidden", !hasVisibleNote);
+      if (folder.parentElement && folder.parentElement.classList.contains("filelist")) {
+        folder.parentElement.classList.toggle("filter-hidden", !hasVisibleNote);
+      }
+    });
+
+    if (emptyEl) {
+      emptyEl.style.display = visibleCount === 0 ? "block" : "none";
+    }
+  }
+
+  document.addEventListener("focusin", (e) => {
+    if (e.target && e.target.matches(".dg-tree-filter-input")) {
+      ensureSearchIndex();
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.matches(".dg-tree-filter-input")) {
+      const inputEl = e.target;
+      applyFilter(inputEl);
+      ensureSearchIndex().then(() => applyFilter(inputEl));
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.matches(".dg-tree-filter-input")) {
+      if (e.key === "Escape") {
+        e.target.value = "";
+        applyFilter(e.target);
+        e.target.blur();
+      } else if (e.key === "Enter") {
+        const sidebar = e.target.closest(".filetree-sidebar");
+        const visibleLinks = sidebar
+          ? sidebar.querySelectorAll(".notelink:not(.filter-hidden) a.filename")
+          : [];
+        if (visibleLinks.length === 1) {
+          visibleLinks[0].click();
+        }
+      }
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const clearBtn = e.target.closest(".dg-tree-filter-clear");
+    if (clearBtn) {
+      const wrap = clearBtn.closest(".dg-tree-filter");
+      const inputEl = wrap ? wrap.querySelector(".dg-tree-filter-input") : null;
+      if (inputEl) {
+        inputEl.value = "";
+        applyFilter(inputEl);
+        inputEl.focus();
+      }
+    }
+  });
+})();
+</script>
