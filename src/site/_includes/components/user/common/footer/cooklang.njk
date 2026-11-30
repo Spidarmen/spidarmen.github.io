@@ -1,0 +1,128 @@
+<script>
+document.addEventListener("click", (e) => {
+  // 1. Smooth scroll for Ingredients / Steps bar links
+  const barLink = e.target.closest(".cook-bar-link");
+  if (barLink) {
+    const href = barLink.getAttribute("href");
+    if (href && href.startsWith("#")) {
+      const target = barLink.closest(".cook-rich")?.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    return;
+  }
+
+  // 2. Ingredient checkbox toggle
+  if (e.target.matches(".cook-ing-checkbox")) {
+    const li = e.target.closest(".cook-ing");
+    if (li) li.classList.toggle("done", e.target.checked);
+    return;
+  }
+
+  // 3. Step tracking (click step or step number to mark current & dim previous)
+  const step = e.target.closest(".cook-step-trackable");
+  if (step && !e.target.closest("button:not(.cook-step-toggle), a, input, label")) {
+    const container = step.closest(".cook-steps");
+    const allSteps = Array.from(container.querySelectorAll(".cook-step-trackable"));
+    const isAlreadyCurrent = step.classList.contains("cur");
+    const clickedIdx = allSteps.indexOf(step);
+    allSteps.forEach((s, idx) => {
+      s.classList.remove("cur", "done");
+      if (!isAlreadyCurrent) {
+        if (idx < clickedIdx) s.classList.add("done");
+        else if (idx === clickedIdx) s.classList.add("cur");
+      }
+    });
+    return;
+  }
+
+  // 4. Servings scaler (- / +)
+  const scaleBtn = e.target.closest(".cook-stepper-btn");
+  if (scaleBtn) {
+    const root = scaleBtn.closest(".cook-rich");
+    if (!root) return;
+    const baseServings = parseFloat(root.dataset.baseServings) || 1;
+    const currentEl = root.querySelector("[data-cook-servings]");
+    let current = parseFloat(currentEl.textContent) || baseServings;
+    const dir = parseFloat(scaleBtn.dataset.scaleDir) || 0;
+    current = Math.max(1, current + dir);
+    currentEl.textContent = current;
+    const pillEl = root.querySelector("[data-cook-servings-pill]");
+    if (pillEl) pillEl.textContent = current;
+    const pillUnitEl = root.querySelector("[data-cook-servings-unit]");
+    if (pillUnitEl) pillUnitEl.textContent = current === 1 ? "serving" : "servings";
+
+    const factor = current / baseServings;
+    root.querySelectorAll("[data-base-qty]").forEach((el) => {
+      const base = parseFloat(el.dataset.baseQty);
+      if (isNaN(base)) return;
+      const scaled = Math.round(base * factor * 100) / 100;
+      const unit = el.dataset.unit || "";
+      const text = [scaled, unit].filter(Boolean).join(" ");
+      el.textContent = el.dataset.inlineQty ? `(${text})` : text;
+    });
+    return;
+  }
+
+  // 5. Inline countdown timers
+  const resetBtn = e.target.closest(".cook-timer-reset-btn");
+  if (resetBtn) {
+    e.stopPropagation();
+    const chip = resetBtn.closest(".cook-timer-chip");
+    if (chip._timerId) clearInterval(chip._timerId);
+    chip._timerId = null;
+    chip._remaining = null;
+    chip.classList.remove("cook-timer-running");
+    resetBtn.style.display = "none";
+    chip.querySelector(".cook-amt").textContent = chip.dataset.timerLabel;
+    return;
+  }
+
+  const timerBtn = e.target.closest(".cook-timer-btn");
+  if (timerBtn) {
+    e.stopPropagation();
+    const chip = timerBtn.closest(".cook-timer-chip");
+    const totalSec = parseInt(chip.dataset.timerSeconds, 10);
+    if (!totalSec) return;
+    const amtEl = chip.querySelector(".cook-amt");
+    const rBtn = chip.querySelector(".cook-timer-reset-btn");
+
+    if (chip._timerId) {
+      clearInterval(chip._timerId);
+      chip._timerId = null;
+      chip.classList.remove("cook-timer-running");
+      return;
+    }
+
+    if (chip._remaining == null || chip._remaining <= 0) {
+      chip._remaining = totalSec;
+    }
+    chip.classList.add("cook-timer-running");
+    if (rBtn) rBtn.style.display = "";
+
+    const fmt = (sec) => {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${m}:${String(s).padStart(2, "0")}`;
+    };
+
+    amtEl.textContent = fmt(chip._remaining);
+    chip._timerId = setInterval(() => {
+      chip._remaining--;
+      if (chip._remaining <= 0) {
+        clearInterval(chip._timerId);
+        chip._timerId = null;
+        chip.classList.remove("cook-timer-running");
+        amtEl.textContent = "Done!";
+      } else {
+        amtEl.textContent = fmt(chip._remaining);
+      }
+    }, 1000);
+  }
+});
+</script>
