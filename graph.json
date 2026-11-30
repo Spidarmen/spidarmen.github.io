@@ -1,1 +1,1 @@
-{"homeAlias":"/","nodes":{"/":{"id":0,"title":"Chicken Chile Verde","url":"/","group":"none","home":true,"outBound":[],"neighbors":[],"backLinks":[],"hide":false,"size":0}},"links":[]}
+{"homeAlias":"/","nodes":{"/recipes/baked-ziti/":{"id":0,"title":"Baked Ziti","url":"/recipes/baked-ziti/","group":"none","home":false,"outBound":[],"neighbors":[],"backLinks":[],"hide":false,"size":0},"/":{"id":1,"title":"Chicken Chile Verde","url":"/","group":"none","home":true,"outBound":[],"neighbors":[],"backLinks":[],"hide":false,"size":0}},"links":[]}
