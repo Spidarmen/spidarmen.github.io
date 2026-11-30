@@ -1,1 +1,1 @@
-body .content{max-width:960px}/*# sourceMappingURL=custom-style.css.map */
+@media(min-width: 1400px){body{padding-left:270px}}body .content{width:92%;max-width:1650px;margin-left:auto;margin-right:auto}@media(min-width: 1400px){body .content{width:90%}}/*# sourceMappingURL=custom-style.css.map */
