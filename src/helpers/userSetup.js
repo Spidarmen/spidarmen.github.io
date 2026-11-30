@@ -534,6 +534,7 @@ function renderCooklangRecipe(src, env) {
       `<span class="cook-pill cook-pill-tag">#${escapeHtml(tag)}</span>`
     );
   }
+  pillsHtml.push(stepperHtml);
 
   // Build Ingredients HTML
   const ingRowsHtml = [];
@@ -724,10 +725,7 @@ function renderCooklangRecipe(src, env) {
   return `<div class="cook-preview-view cook-rich" data-base-servings="${servings}">
   <header class="cook-hero">
     <div class="cook-hero-body">
-      <div class="cook-hero-title-row">
-        <h1 class="cook-hero-title">${escapeHtml(title)}</h1>
-        ${stepperHtml}
-      </div>
+      <h1 class="cook-hero-title">${escapeHtml(title)}</h1>
       ${
         description
           ? `<p class="cook-hero-desc">${escapeHtml(description)}</p>`
