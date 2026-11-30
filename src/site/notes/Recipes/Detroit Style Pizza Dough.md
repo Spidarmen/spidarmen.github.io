@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"permalink":"/recipes/detroit-style-pizza-dough/","title":"Detroit Style Pizza Dough","tags":["bread","recipe"],"dg-note-properties":{"title":"Detroit Style Pizza Dough","description":null,"source":"https://www.youtube.com/watch?v=R3S_4EdvkQo","tags":["bread","recipe"],"recipe":true}}
+{"dg-publish":true,"permalink":"/recipes/detroit-style-pizza-dough/","title":"Detroit Style Pizza Dough","tags":["bread","recipe"],"dg-note-properties":{"title":"Detroit Style Pizza Dough","description":"This is enough dough for two 8x10 pans.","source":"https://www.youtube.com/watch?v=R3S_4EdvkQo","tags":["bread","recipe"],"recipe":true}}
 ---
 
 
