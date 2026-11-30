@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<title>Landing Page</title>
+<title>Home</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script async type="module">import mermaid from"https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"</script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/prism.min.js" integrity="sha512-hpZ5pDCF2bRCweL5WoA0/N1elet1KYL5mx3LP555Eg/0ZguaHawxNvEjF6O3rufAChs16HVNhEc6blF/rZoowQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -92,7 +92,7 @@
 </div>
 </div>
 <div x-show="isOpen" style="display:none" class="">
-<div @click.stop class="notelink active-note"><i icon-name="sticky-note" aria-hidden="true"></i><a data-note-icon="" style="text-decoration:none" class="filename" href="/">Landing Page </a>
+<div @click.stop class="notelink active-note"><i icon-name="sticky-note" aria-hidden="true"></i><a data-note-icon="" style="text-decoration:none" class="filename" href="/">Home </a>
 </div>
 </div>
 </div>
@@ -103,7 +103,7 @@
 <div class="header-meta">
 </div>
 </header>
-<h1 id="test" tabindex="-1">Test</h1>
+<h1 id="let-s-eat" tabindex="-1">Let's Eat</h1>
 </main>
 <script>document.addEventListener("click",(t=>{const e=t.target.closest(".cook-bar-link");if(e){const o=e.getAttribute("href");if(o&&o.startsWith("#")){const r=e.closest(".cook-rich")?.querySelector(o);r&&(t.preventDefault(),r.scrollIntoView({behavior:"smooth",block:"start"}))}return}if(t.target.matches(".cook-ing-checkbox")){const e=t.target.closest(".cook-ing");return void(e&&e.classList.toggle("done",t.target.checked))}const o=t.target.closest(".cook-step-trackable");if(o&&!t.target.closest("button:not(.cook-step-toggle), a, input, label")){const t=o.closest(".cook-steps"),e=Array.from(t.querySelectorAll(".cook-step-trackable")),r=o.classList.contains("cur"),n=e.indexOf(o);return void e.forEach(((t,e)=>{t.classList.remove("cur","done"),r||(e<n?t.classList.add("done"):e===n&&t.classList.add("cur"))}))}const r=t.target.closest(".cook-stepper-btn");if(r){const t=r.closest(".cook-rich");if(!t)return;const e=parseFloat(t.dataset.baseServings)||1,o=t.querySelector("[data-cook-servings]");let n=parseFloat(o.textContent)||e;const s=parseFloat(r.dataset.scaleDir)||0;n=Math.max(1,n+s),o.textContent=n;const a=t.querySelector("[data-cook-servings-pill]");a&&(a.textContent=n);const c=t.querySelector("[data-cook-servings-unit]");c&&(c.textContent=1===n?"serving":"servings");const i=n/e;return void t.querySelectorAll("[data-base-qty]").forEach((t=>{const e=parseFloat(t.dataset.baseQty);if(isNaN(e))return;const o=[Math.round(e*i*100)/100,t.dataset.unit||""].filter(Boolean).join(" ");t.textContent=t.dataset.inlineQty?`(${o})`:o}))}const n=t.target.closest(".cook-timer-reset-btn");if(n){t.stopPropagation();const e=n.closest(".cook-timer-chip");return e._timerId&&clearInterval(e._timerId),e._timerId=null,e._remaining=null,e.classList.remove("cook-timer-running"),n.style.display="none",void(e.querySelector(".cook-amt").textContent=e.dataset.timerLabel)}const s=t.target.closest(".cook-timer-btn");if(s){t.stopPropagation();const e=s.closest(".cook-timer-chip"),o=parseInt(e.dataset.timerSeconds,10);if(!o)return;const r=e.querySelector(".cook-amt"),n=e.querySelector(".cook-timer-reset-btn");if(e._timerId)return clearInterval(e._timerId),e._timerId=null,void e.classList.remove("cook-timer-running");(null==e._remaining||e._remaining<=0)&&(e._remaining=o),e.classList.add("cook-timer-running"),n&&(n.style.display="");const a=t=>{const e=Math.floor(t/3600),o=Math.floor(t%3600/60),r=t%60;return e>0?`${e}:${String(o).padStart(2,"0")}:${String(r).padStart(2,"0")}`:`${o}:${String(r).padStart(2,"0")}`};r.textContent=a(e._remaining),e._timerId=setInterval((()=>{e._remaining--,e._remaining<=0?(clearInterval(e._timerId),e._timerId=null,e.classList.remove("cook-timer-running"),r.textContent="Done!"):r.textContent=a(e._remaining)}),1e3)}}))</script>
 <script>lucide.createIcons({attrs:{class:["svg-icon"]}})</script>
