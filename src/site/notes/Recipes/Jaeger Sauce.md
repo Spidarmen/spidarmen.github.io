@@ -6,7 +6,7 @@
 Gather: @Oil{1%tbsp},
 @Brown Mushrooms{},
 @Bacon{},
-@Onion{1 medium, diced},
+@White Onion{1 medium, diced},
 @Stock{},
 @Worcestershire Sauce{},
 @Soy Sauce{},
@@ -17,6 +17,6 @@ Gather: @Oil{1%tbsp},
 @Kosher Salt{}.
 
 == Procedure ==
-Sauté the @Brown Mushrooms{} with a pinch of @Kosher Salt{} to remove the water from the mushrooms. Add the @Onion{} and cook until translucent.
+Sauté the @Brown Mushrooms{} with a pinch of @Kosher Salt{} to remove the water from the mushrooms. Add the @White Onion{} and cook until translucent.
 
 Combine the remaining ingredients in the #Pan{}. Finish with the @Heavy Cream{}.

@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"permalink":"/recipes/chicken-chile-verde/","title":"Chicken Chile Verde","tags":["Mexican","Main","recipe","gardenEntry"],"dg-note-properties":{"title":"Chicken Chile Verde","description":null,"source":"https://www.seriouseats.com/pressure-cooker-fast-and-easy-chicken-chile-verde-recipe","tags":["Mexican","Main","recipe","gardenEntry"],"recipe":true,"cover":null}}
+{"dg-publish":true,"permalink":"/recipes/chicken-chile-verde/","title":"Chicken Chile Verde","tags":["Mexican","Main","recipe"],"dg-note-properties":{"title":"Chicken Chile Verde","description":null,"source":"https://www.seriouseats.com/pressure-cooker-fast-and-easy-chicken-chile-verde-recipe","tags":["Mexican","Main","recipe"],"recipe":true,"cover":null}}
 ---
 
 
