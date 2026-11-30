@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"permalink":"/recipes/cheesey-garlic-pretzel-rolls/","title":"Cheesy Garlic Pretzel Rolls","tags":["bread","recipe"],"dg-note-properties":{"title":"Cheesy Garlic Pretzel Rolls","description":"Clone of Disneylands","source":null,"tags":["bread","recipe"],"recipe":true}}
+{"dg-publish":true,"permalink":"/recipes/cheesey-garlic-pretzel-rolls/","title":"Cheesy Garlic Pretzel Rolls","tags":["bread","recipe"],"dg-note-properties":{"title":"Cheesy Garlic Pretzel Rolls","description":"Clone of Disneylands","source":null,"tags":["bread","recipe"],"recipe":true,"cover":"Cheesey Garlic Pretzel Rolls"}}
 ---
 
 
