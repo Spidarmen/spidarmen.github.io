@@ -21,13 +21,15 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          
-      - name: Strip metadata from Resources images
+
+      - name: Strip metadata from uploaded images
         run: |
-          sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
-          find Resources -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.heic" \) \
-            -exec exiftool -overwrite_original -all= {} +
-            
+          if [ -d "src/site/img/user" ]; then
+            sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
+            find src/site/img/user -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.heic" \) \
+              -exec exiftool -overwrite_original -all= {} +
+          fi
+
       - run: npm ci
       - run: npm run build --if-present
 
