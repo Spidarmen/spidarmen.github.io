@@ -509,9 +509,9 @@ function renderCooklangRecipe(src, env) {
     );
   }
   pillsHtml.push(
-    `<span class="cook-pill"><span class="cook-pill-icon" aria-hidden="true">🍽</span> <span data-cook-servings-pill>${servings}</span> <span data-cook-servings-unit>serving${
+    `<div class="cook-pill cook-stepper" role="group" aria-label="Servings scaler"><span class="cook-pill-icon" aria-hidden="true">🍽</span><button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button><span class="cook-stepper-val" aria-live="polite"><b data-cook-servings data-cook-servings-pill>${servings}</b> <span data-cook-servings-unit>serving${
       servings === 1 ? "" : "s"
-    }</span></span>`
+    }</span></span><button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button></div>`
   );
   if (source) {
     const isUrl = /^https?:\/\//i.test(source.trim());
@@ -742,17 +742,6 @@ function renderCooklangRecipe(src, env) {
     </div>
     ${heroImageHtml}
   </header>
-  <nav class="cook-bar" aria-label="Recipe sections and servings">
-    <div class="cook-bar-nav">
-      <a class="cook-bar-link" href="#cook-ingredients">Ingredients</a>
-      <a class="cook-bar-link" href="#cook-steps">Steps</a>
-    </div>
-    <div class="cook-stepper">
-      <button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button>
-      <span class="cook-stepper-val" aria-live="polite"><b data-cook-servings>${servings}</b> servings</span>
-      <button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button>
-    </div>
-  </nav>
   <div class="cook-cols">
     <aside class="cook-aside" aria-label="Recipe ingredients and equipment">
       ${ingredientsSectionHtml}
