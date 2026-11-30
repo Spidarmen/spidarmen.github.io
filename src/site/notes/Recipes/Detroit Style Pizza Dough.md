@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"permalink":"/recipes/detroit-style-pizza-dough/","title":"Detroit Style Pizza Dough","tags":["bread","recipe"],"dg-note-properties":{"title":"Detroit Style Pizza Dough","description":"This is enough dough for two 8x10 pans.","source":"https://www.youtube.com/watch?v=R3S_4EdvkQo","tags":["bread","recipe"],"recipe":true}}
+{"dg-publish":true,"permalink":"/recipes/detroit-style-pizza-dough/","title":"Detroit Style Pizza Dough","tags":["bread","recipe"],"dg-note-properties":{"title":"Detroit Style Pizza Dough","description":"This is enough dough for two 8x10 pans.","source":"https://www.youtube.com/watch?v=R3S_4EdvkQo","tags":["bread","recipe"],"recipe":true,"cover":"Resources/Detroit Style Pizza Dough.jpg"}}
 ---
 
 
@@ -22,3 +22,5 @@ In the bowl of a #Stand Mixer{}, combine the remaining @Bread Flour{}, @Salt{}, 
 Grease the #Detroit Style Deep Dish Pan{} with a thin film of @Oil{}. Divide the dough, and place in the pans, making sure to stretch to the edges.  Allow dough to rise in the pans for ~{1%hour}.
 
 Detroit Red Top is layered in this order: Cheese -> Toppings -> Sauce. Cover with grated Brick Cheese, ensuring contact with the edges of the pan. Lay two stripes of sauce down each side of the pizza.
+
+![[Pasted image 20261130131207.jpg\|Pasted image 20261130131207.jpg]]
