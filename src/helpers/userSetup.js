@@ -1,6 +1,47 @@
 const fs = require("fs");
 const path = require("path");
 
+// Patch filetreeUtils.getFileTree at module load time (before eleventyComputed.js destructures it)
+// so the Home page (permalink === "/" or Home.md) always sorts above folders in the sidebar.
+try {
+  const filetreeUtils = require("./filetreeUtils");
+  if (
+    filetreeUtils &&
+    typeof filetreeUtils.getFileTree === "function" &&
+    !filetreeUtils._homeSortPatched
+  ) {
+    const origGetFileTree = filetreeUtils.getFileTree;
+    filetreeUtils.getFileTree = function (data) {
+      const tree = origGetFileTree(data);
+      if (!tree || typeof tree !== "object") return tree;
+      const homeKeys = [];
+      const otherKeys = [];
+      for (const key of Object.keys(tree)) {
+        const item = tree[key];
+        if (
+          item &&
+          item.isNote &&
+          (item.permalink === "/" || key.toLowerCase() === "home.md")
+        ) {
+          item.pinned = true;
+          homeKeys.push(key);
+        } else {
+          otherKeys.push(key);
+        }
+      }
+      if (homeKeys.length === 0) return tree;
+      const reordered = {};
+      for (const k of [...homeKeys, ...otherKeys]) {
+        reordered[k] = tree[k];
+      }
+      return reordered;
+    };
+    filetreeUtils._homeSortPatched = true;
+  }
+} catch {
+  // ignore if filetreeUtils is unavailable
+}
+
 const IMAGE_EXT_REGEX = /\.(jpe?g|png|gif|webp|svg|avif)$/i;
 
 const escapeHtml = (str) =>
@@ -508,9 +549,6 @@ function renderCooklangRecipe(src, env) {
       )}</span>`
     );
   }
-  const stepperHtml = `<div class="cook-stepper" role="group" aria-label="Servings scaler"><button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button><span class="cook-stepper-val" aria-live="polite"><b data-cook-servings data-cook-servings-pill>${servings}</b> <span data-cook-servings-unit>serving${
-    servings === 1 ? "" : "s"
-  }</span></span><button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button></div>`;
   if (source) {
     const isUrl = /^https?:\/\//i.test(source.trim());
     if (isUrl) {
@@ -534,7 +572,6 @@ function renderCooklangRecipe(src, env) {
       `<span class="cook-pill cook-pill-tag">#${escapeHtml(tag)}</span>`
     );
   }
-  pillsHtml.push(stepperHtml);
 
   // Build Ingredients HTML
   const ingRowsHtml = [];
