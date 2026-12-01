@@ -435,9 +435,10 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         <line x1="8" y1="11" x2="14" y2="11"></line>
                     </svg>
-                    <p>{{ meta.uiStrings.searchNoResults }} "${searchQuery}"</p>
+                    <p>{{ meta.uiStrings.searchNoResults }} "<span class="search-query"></span>"</p>
                 </div>
             `;
+            resultsDiv.querySelector('.search-query').textContent = searchQuery;
             return;
         }
 
