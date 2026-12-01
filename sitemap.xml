@@ -1,19 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     
+        
         <url>
-            <loc>/404.html</loc>
-            <lastmod>2026-12-01T06:19:38.486Z</lastmod>
+            <loc>/404/</loc>
+            <lastmod>2026-12-01T07:19:43.786Z</lastmod>
         </url>
+        
     
+        
         <url>
             <loc>/</loc>
-            <lastmod>2026-12-01T06:19:38.497Z</lastmod>
+            <lastmod>2026-12-01T07:19:43.796Z</lastmod>
         </url>
+        
     
+        
         <url>
             <loc>/recipes/detroit-style-pizza-dough/</loc>
-            <lastmod>2026-12-01T06:19:38.497Z</lastmod>
+            <lastmod>2026-12-01T07:19:43.796Z</lastmod>
         </url>
+        
     
 </urlset>
