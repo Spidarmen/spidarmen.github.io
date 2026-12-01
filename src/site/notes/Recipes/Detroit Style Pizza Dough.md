@@ -5,13 +5,13 @@
 
 @Bread Flour{455%g}
 @Diastatic Malt Powder{2.5%g}
-@Yeast{2%g}
+@Active Dry Yeast{2%g}
 @Kosher Salt{5%g}
 @Water{341%g}
 @Oil{}
 
 == -48 Hours ==
-Make a Poolish by combining 150g of @Bread Flour{} and @Water{}, with the yeast. Mix and set aside for ~{24%hours}.
+Make a Poolish by combining 150g of @Bread Flour{} and 150g @Water{}, with the 3g of @Active Dry Yeast{}. Mix and set aside for ~{24%hours}.
 
 == -24 Hours ==
 In the bowl of a #Stand Mixer{}, combine the remaining @Bread Flour{}, @Salt{}, and @Diastatic Malt Powder{}. Dissolve the Poolish with the remaining @Water{}, and add to the bowl. Mix on low speed with the #Dough Hook{} attachment. Store in the refrigerator for up to ~{72%hours}.
@@ -21,6 +21,4 @@ In the bowl of a #Stand Mixer{}, combine the remaining @Bread Flour{}, @Salt{}, 
 
 Grease the #Detroit Style Deep Dish Pan{} with a thin film of @Oil{}. Divide the dough, and place in the pans, making sure to stretch to the edges.  Allow dough to rise in the pans for ~{1%hour}.
 
-Detroit Red Top is layered in this order: Cheese -> Toppings -> Sauce. Cover with grated Brick Cheese, ensuring contact with the edges of the pan. Lay two stripes of sauce down each side of the pizza.
-
-![[Pasted image 20261130131207.jpg\|Pasted image 20261130131207.jpg]]
+Detroit Red Top is layered in this order: Pepperoni -> Cheese -> Sauce. Cover with grated Brick Cheese, ensuring contact with the edges of the pan. Lay two stripes of sauce down each long side of the pizza. If you plan on serving with a lot of toppings, cover with a layer of cheese, and bake for ~{5%minutes} to set the dough. Then remove from the oven, add remaining toppings, sauce, and return to the oven.
