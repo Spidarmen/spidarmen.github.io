@@ -3,6 +3,12 @@ body {
       ADD YOUR CUSTOM STYLING HERE. (INSIDE THE body {...} section.)
       IT WILL TAKE PRECEDENCE OVER THE STYLING IN THE STYLE.CSS FILE.
    ***/
+
+    --text-normal: #e0e0e0;       /* Primary body & step text */
+    --text-muted: #9e9e9e;        /* Secondary text: quantities, descriptions, notes, pills */
+    --text-faint: #FFAD00;        /* Subtle text: "Ingredients" / "Method" section headers */
+    --text-accent: #ffad00;       /* Accent color: step numbers, section bands, active links, timers */
+    
     @media (max-width: 800px) {
         margin: 0;
     }
