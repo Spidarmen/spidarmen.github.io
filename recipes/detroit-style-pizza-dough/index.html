@@ -59,6 +59,10 @@
 <script>!function(){let e=null;const t=new Map;function n(){return e||(e=fetch("/searchIndex.json").then((e=>e.ok?e.json():[])).then((e=>{if(Array.isArray(e))for(const n of e)if(n&&n.url){const e=Array.isArray(n.tags)?n.tags.join(" "):"",r=[n.title||"",e,n.content||""].join(" ").toLowerCase();t.set(n.url,r)}})).catch((()=>{})),e)}function r(e){const n=e.closest(".filetree-sidebar");if(!n)return;const r=n.querySelector(".dg-tree-filter-clear"),l=n.querySelector(".dg-tree-filter-empty"),i=(e.value||"").trim().toLowerCase(),s=i.split(/\s+/).filter(Boolean);r&&(r.style.display=i?"inline-flex":"none");const a=Array.from(n.querySelectorAll(".notelink")),o=Array.from(n.querySelectorAll(".inner-folder")).reverse();if(0===s.length)return n.classList.remove("is-filtering"),a.forEach((e=>{e.classList.remove("filter-hidden"),e.parentElement&&e.parentElement.classList.contains("filelist")&&e.parentElement.classList.remove("filter-hidden")})),o.forEach((e=>{e.classList.remove("filter-hidden"),e.parentElement&&e.parentElement.classList.contains("filelist")&&e.parentElement.classList.remove("filter-hidden")})),void(l&&(l.style.display="none"));n.classList.add("is-filtering");let c=0;a.forEach((e=>{const n=e.querySelector("a.filename"),r=(n?n.textContent:e.textContent||"").toLowerCase(),l=n?n.getAttribute("href"):"",i=r+" "+(l&&t.get(l)||""),a=s.every((e=>i.includes(e)));e.classList.toggle("filter-hidden",!a),e.parentElement&&e.parentElement.classList.contains("filelist")&&e.parentElement.classList.toggle("filter-hidden",!a),a&&c++})),o.forEach((e=>{const t=null!==e.querySelector(".notelink:not(.filter-hidden)");e.classList.toggle("filter-hidden",!t),e.parentElement&&e.parentElement.classList.contains("filelist")&&e.parentElement.classList.toggle("filter-hidden",!t)})),l&&(l.style.display=0===c?"block":"none")}document.addEventListener("focusin",(e=>{e.target&&e.target.matches(".dg-tree-filter-input")&&n()})),document.addEventListener("input",(e=>{if(e.target&&e.target.matches(".dg-tree-filter-input")){const t=e.target;r(t),n().then((()=>r(t)))}})),document.addEventListener("keydown",(e=>{if(e.target&&e.target.matches(".dg-tree-filter-input"))if("Escape"===e.key)e.target.value="",r(e.target),e.target.blur();else if("Enter"===e.key){const t=e.target.closest(".filetree-sidebar"),n=t?t.querySelectorAll(".notelink:not(.filter-hidden) a.filename"):[];1===n.length&&n[0].click()}})),document.addEventListener("click",(e=>{const t=e.target.closest(".dg-tree-filter-clear");if(t){const e=t.closest(".dg-tree-filter"),n=e?e.querySelector(".dg-tree-filter-input"):null;n&&(n.value="",r(n),n.focus())}}))}()</script>
 <div class="folder" x-data="{isOpen: true}">
 <div x-show="isOpen" style="display:none" class="">
+<div @click.stop class="notelink"><i icon-name="sticky-note" aria-hidden="true"></i><a data-note-icon="" style="text-decoration:none" class="filename" href="/">Home </a>
+</div>
+</div>
+<div x-show="isOpen" style="display:none" class="">
 <div class="folder inner-folder" x-data="{isOpen: $persist(false).as('Recipes')}" @click.stop="isOpen=!isOpen">
 <div class="foldername-wrapper align-icon">
 <i x-show="isOpen" style="display:none" icon-name="chevron-down"></i>
@@ -69,10 +73,6 @@
 <div @click.stop class="notelink active-note"><i icon-name="sticky-note" aria-hidden="true"></i><a data-note-icon="" style="text-decoration:none" class="filename" href="/recipes/detroit-style-pizza-dough/">Detroit Style Pizza Dough </a>
 </div>
 </div>
-</div>
-</div>
-<div x-show="isOpen" style="display:none" class="">
-<div @click.stop class="notelink"><i icon-name="sticky-note" aria-hidden="true"></i><a data-note-icon="" style="text-decoration:none" class="filename" href="/">Home </a>
 </div>
 </div>
 </div>
@@ -88,7 +88,7 @@
 <div class="cook-hero-body">
 <h1 class="cook-hero-title">Detroit Style Pizza Dough</h1>
 <p class="cook-hero-desc">This is enough dough for two 8x10 pans.</p>
-<div class="cook-pills" aria-label="Recipe information"><span class="cook-pill"><span class="cook-pill-icon" aria-hidden="true">⏱</span> 97 h</span> <a class="cook-pill" href="https://www.youtube.com/watch?v=R3S_4EdvkQo" target="_blank" rel="noopener noreferrer"><span class="cook-pill-icon" aria-hidden="true">↗</span> https://www.youtube.com/watch?v=R3S_4EdvkQo</a> <span class="cook-pill cook-pill-tag">#bread</span> <span class="cook-pill cook-pill-tag">#recipe</span> <div class="cook-stepper" role="group" aria-label="Servings scaler"><button type="button" class="cook-stepper-btn" data-scale-dir="-1" aria-label="Fewer servings">−</button><span class="cook-stepper-val" aria-live="polite"><b data-cook-servings data-cook-servings-pill>1</b> <span data-cook-servings-unit>serving</span></span><button type="button" class="cook-stepper-btn" data-scale-dir="1" aria-label="More servings">+</button></div></div>
+<div class="cook-pills" aria-label="Recipe information"><span class="cook-pill"><span class="cook-pill-icon" aria-hidden="true">⏱</span> 97 h</span> <a class="cook-pill" href="https://www.youtube.com/watch?v=R3S_4EdvkQo" target="_blank" rel="noopener noreferrer"><span class="cook-pill-icon" aria-hidden="true">↗</span> https://www.youtube.com/watch?v=R3S_4EdvkQo</a> <span class="cook-pill cook-pill-tag">#bread</span> <span class="cook-pill cook-pill-tag">#recipe</span></div>
 </div>
 <figure class="cook-hero-image"><picture src="/img/user/Resources/Detroit%20Style%20Pizza%20Dough.jpg" alt="Detroit Style Pizza Dough recipe"><source media="(max-width:480px)" srcset="/img/optimized/cI_TihzeYH-500.webp" type="image/webp">
 <source media="(max-width:480px)" srcset="/img/optimized/cI_TihzeYH-500.jpeg">
